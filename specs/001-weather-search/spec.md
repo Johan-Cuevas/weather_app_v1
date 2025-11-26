@@ -21,6 +21,8 @@ Provide a minimal page where users can look up current weather by city name and 
  - Q: Should `retrievedAt` use a canonical timestamp format? → A: Yes — use UTC ISO‑8601 timestamps (e.g., `2025-11-25T15:04:05Z`).
  - Q: How should provider errors be mapped to `ApiError`? → A: Add an explicit mapping table: 401 -> `api_key_invalid`; 404 -> `city_not_found`; 429 -> `rate_limited`; network/timeouts -> `network_error`; otherwise -> `unknown`. Populate `ApiError.code` with provider HTTP/status or provider code when available and `message` with a concise, user‑facing string.
  - Q: How should API keys be stored for CI/staging and local development? → A: Use a secrets manager (vault or cloud secret store) for staging/prod; require `WEATHERAPI_KEY` env var for local development and CI (documented in `quickstart.md`).
+ - Q: Which third-party provider should we use for the MVP? → A: WeatherAPI.com (chosen for MVP integration).
+ - Q: Should the frontend allow users to toggle temperature units and persist their choice? → A: Yes — provide a C/F toggle in the UI and persist the choice in `localStorage` (per-device preference).
 
 ## Problem Statement *(mandatory)*
 
@@ -119,6 +121,9 @@ The search box requires non-empty input; submitting an empty query shows a valid
 
 - The feature is a single web page (frontend) delivered as part of the project.
 - A third-party forecast endpoint is acceptable to return current conditions for this MVP; exact provider and endpoint details are recorded in implementation notes.
+ - Clarification: For the MVP, use `WeatherAPI.com` as the chosen third-party provider (document provider-specific endpoints in `implementation-notes.md`).
+ - Clarification: For the MVP, use `WeatherAPI.com` as the chosen third-party provider (document provider-specific endpoints in `implementation-notes.md`).
+ - Clarification: The frontend will provide a temperature unit toggle (C/F) and persist the user's preference to `localStorage` (per-device). Display default unit is `C` when no preference exists.
 - Localization (units, languages) is out of scope for the initial implementation unless requested.
 
 ## Constitution Compliance
