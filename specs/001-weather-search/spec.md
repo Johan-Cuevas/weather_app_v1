@@ -23,6 +23,7 @@ Provide a minimal page where users can look up current weather by city name and 
  - Q: How should API keys be stored for CI/staging and local development? → A: Use a secrets manager (vault or cloud secret store) for staging/prod; require `WEATHERAPI_KEY` env var for local development and CI (documented in `quickstart.md`).
  - Q: Which third-party provider should we use for the MVP? → A: WeatherAPI.com (chosen for MVP integration).
  - Q: Should the frontend allow users to toggle temperature units and persist their choice? → A: Yes — provide a C/F toggle in the UI and persist the choice in `localStorage` (per-device preference).
+ - Q: Should the proxy require client authentication or be public? → A: Public: no client authentication; rely on per-IP rate-limiting (default 60 requests/minute).
 
 ## Problem Statement *(mandatory)*
 

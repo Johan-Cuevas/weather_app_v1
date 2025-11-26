@@ -25,6 +25,17 @@ Phase 3: User Stories (priority order)
 - [ ] T011 [P] [US1] Create frontend result card component `frontend/src/components/WeatherCard.tsx` to render `WeatherResult`
 - [ ] T012 [P] [US1] Add backend unit tests for handler and provider mapping in `backend/internal/handler/weather_test.go` and `backend/internal/provider/weatherapi_client_test.go`
 - [ ] T013 [P] [US1] Add frontend unit tests for search flow in `frontend/src/pages/weather-search/__tests__/weather-search.test.tsx`
+ - [ ] T007 [P] [US1] Add `WeatherResult` and `CityQuery` models in `backend/internal/models/weather.go`
+ - [ ] T008 [US1] Implement `GET /api/weather` handler in `backend/internal/handler/weather.go` wired to the router at `backend/cmd/weather-proxy/main.go`
+ - [ ] T009 [P] [US1] Implement provider client for WeatherAPI in `backend/internal/provider/weatherapi_client.go` (key from `WEATHERAPI_KEY` env)
+ - [ ] T010 [P] [US1] Implement frontend page `frontend/src/pages/weather-search/index.tsx` with search input, submit, loading state, and API integration (mockable)
+ - [ ] T011 [P] [US1] Create frontend result card component `frontend/src/components/WeatherCard.tsx` to render `WeatherResult`
+ - [ ] T011a [US1] Implement temperature unit toggle component `frontend/src/components/UnitToggle.tsx` (C/F) and style it for the `Weather Search` page
+ - [ ] T011b [US1] Persist user's temperature unit preference to `localStorage` and load preference on page init (`frontend/src/lib/userPreferences.ts`)
+ - [ ] T011c [US1] Wire `WeatherCard` and search page to read the stored temperature unit and convert display values as needed
+ - [ ] T012 [P] [US1] Add backend unit tests for handler and provider mapping in `backend/internal/handler/weather_test.go` and `backend/internal/provider/weatherapi_client_test.go`
+ - [ ] T013 [P] [US1] Add frontend unit tests for search flow in `frontend/src/pages/weather-search/__tests__/weather-search.test.tsx`
+ - [ ] T013a [US1] Add frontend unit tests for `UnitToggle` and `localStorage` persistence in `frontend/src/pages/weather-search/__tests__/unit-toggle.test.tsx`
 
 **User Story 2 — Handle invalid or unknown city (Priority: P2)**
 
