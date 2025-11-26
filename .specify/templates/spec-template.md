@@ -1,3 +1,71 @@
+# Specification Template
+
+<!-- Use this template when creating a new feature specification. Keep this file focused on WHAT and WHY, not HOW. -->
+
+# Title
+
+Short, descriptive title for the feature.
+
+# Summary
+
+One-paragraph summary describing the feature and its value.
+
+# Problem Statement
+
+What problem this feature solves and for whom.
+
+# Goals
+
+- Primary goals (measurable where possible)
+
+# User Stories
+
+- As a [user role], I want to ... so that ...
+
+# Acceptance Criteria
+
+- [ ] Criterion 1 — testable and unambiguous
+- [ ] Criterion 2
+
+# User Scenarios & Testing
+
+Describe primary user flows and acceptance tests (steps, expected results).
+
+# Success Criteria
+
+- Measurable, technology-agnostic outcomes (e.g., "Users can complete X in under Y seconds").
+
+# Key Entities
+
+- List important data entities (name + short description + key fields).
+
+# Dependencies
+
+- External services, cross-team dependencies, or prerequisites.
+
+# Assumptions
+
+- Any informed defaults used to fill gaps in the spec.
+
+# Out of Scope
+
+- Explicitly list what is excluded from this feature.
+
+# Constitution Compliance
+
+- [ ] Aligns with the project constitution principles (security, API design, observability).
+- [ ] Security & Resilience considerations noted where relevant.
+- [ ] No secrets or credentials in the spec.
+
+# Spec-Driven Development Checklist
+
+- [ ] Spec contains user stories, acceptance criteria, and testable scenarios.
+- [ ] Spec will be committed under `specs/[feature-name]/spec.md` and referenced by the feature branch/PR.
+- [ ] Spec avoids implementation details; implementation notes go in a separate file (e.g., `implementation-notes.md`).
+
+# Notes
+
+Additional context, links to mocks, API contracts, or related specs.
 # Feature Specification: [FEATURE NAME]
 
 **Feature Branch**: `[###-feature-name]`  

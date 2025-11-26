@@ -1,3 +1,57 @@
+# Plan Template
+
+<!-- High-level plan for executing a feature or project milestone. Focus on sequence, owners, and measurable milestones. -->
+
+# Title
+
+Short, descriptive plan title.
+
+# Overview
+
+Brief description of the plan and its objective.
+
+# Milestones
+
+- Milestone 1 — description — target date
+- Milestone 2 — description — target date
+
+# Deliverables
+
+- Deliverable 1
+- Deliverable 2
+
+# Tasks
+
+| ID | Task | Owner | Estimate |
+|----|------|-------|----------|
+| 1  | Example task | @owner | 2d |
+
+# Timeline
+
+High-level timeline and any sequencing constraints.
+
+# Risks & Mitigations
+
+- Risk: description
+  - Mitigation: description
+
+# Dependencies
+
+- External systems, teams, or specs required.
+
+# Constitution Compliance
+
+- [ ] Plan considers constitution impacts (security, API, observability).
+- [ ] Any infra or data changes reference constitution requirements.
+
+# Spec-Driven Development Checklist
+
+- [ ] Associated spec exists in `specs/[feature-name]/spec.md`.
+- [ ] Plan references acceptance criteria from the spec.
+
+# Notes
+
+Any other relevant implementation notes or links.
 # Implementation Plan: [FEATURE]
 
 **Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
