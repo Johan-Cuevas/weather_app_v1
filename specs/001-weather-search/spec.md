@@ -9,6 +9,19 @@
 
 Provide a minimal page where users can look up current weather by city name and receive a concise summary of current conditions.
 
+## Clarifications
+
+### Session 2025-11-25
+ - Q: What format should `temperatureUnit` use? → A: Use short tokens `"C"` or `"F"` (default `"C"`).
+ - Q: How should ambiguous city queries be handled? → A: Return the primary match as a single `WeatherResult` (frontend shows that result and prompts refinement if needed).
+ - Q: What caching strategy should the backend use for identical queries? → A: In-memory cache keyed by `normalizedInput` with TTL = 60s.
+ - Q: Should the backend return lightweight location metadata to help disambiguation? → A: Yes — include `country` and `region` fields on `WeatherResult`.
+ - Q: What rate-limiting policy should the proxy enforce? → A: Simple per-IP rate limiting (configurable; default 60 requests/minute).
+ - Q: What observability signals should the backend expose? → A: Expose `/metrics` (Prometheus) and emit structured JSON logs.
+ - Q: Should `retrievedAt` use a canonical timestamp format? → A: Yes — use UTC ISO‑8601 timestamps (e.g., `2025-11-25T15:04:05Z`).
+ - Q: How should provider errors be mapped to `ApiError`? → A: Add an explicit mapping table: 401 -> `api_key_invalid`; 404 -> `city_not_found`; 429 -> `rate_limited`; network/timeouts -> `network_error`; otherwise -> `unknown`. Populate `ApiError.code` with provider HTTP/status or provider code when available and `message` with a concise, user‑facing string.
+ - Q: How should API keys be stored for CI/staging and local development? → A: Use a secrets manager (vault or cloud secret store) for staging/prod; require `WEATHERAPI_KEY` env var for local development and CI (documented in `quickstart.md`).
+
 ## Problem Statement *(mandatory)*
 
 Users currently have no simple, integrated way in this app to look up the current weather for a city from a single, focused page. This feature provides a fast, low-friction search flow to obtain current conditions.
@@ -68,7 +81,8 @@ The search box requires non-empty input; submitting an empty query shows a valid
 
 - Network timeouts or intermittent failures: show a retry-friendly error message and allow the user to try again.
 - API rate limits or API key errors: show a clear message (e.g., "Service temporarily unavailable or API key invalid").
-- Ambiguous city names (multiple matches): display the primary match returned by the API and provide guidance to refine the query.
+- API rate limits or API key errors: show a clear message (e.g., "Service temporarily unavailable or API key invalid"). The backend will enforce a simple per-IP rate limit (configurable, default: 60 requests/minute) to reduce abuse and protect the upstream provider.
+ - Ambiguous city names (multiple matches): backend returns the primary match as a single `WeatherResult`; the frontend displays that result and suggests refining the query if the user meant a different location.
 - Very long inputs or injection-like inputs: sanitize or reject with a validation message.
 
 ## Requirements *(mandatory)*
@@ -86,6 +100,10 @@ The search box requires non-empty input; submitting an empty query shows a valid
 
 - **CityQuery**: the user-provided query string (attributes: rawInput, normalizedInput).
 - **WeatherResult**: what is shown to the user (attributes: locationName, temperature, temperatureUnit, conditionText, conditionIcon, retrievedAt).
+- Clarification: `temperatureUnit` must be a short token: `"C"` or `"F"`. Default for display is `"C"` (Celsius).
+ - Clarification: `WeatherResult` will include lightweight location metadata: `country` and `region` (optional) to aid disambiguation.
+ - Clarification: `WeatherResult` will include lightweight location metadata: `country` and `region` (optional) to aid disambiguation.
+ - Clarification: `retrievedAt` MUST be an ISO‑8601 UTC timestamp (Z suffix), e.g. `2025-11-25T15:04:05Z`.
 - **ApiError**: structured error data to present (attributes: type, message, code).
 
 ## Success Criteria *(mandatory)*
@@ -108,6 +126,8 @@ The search box requires non-empty input; submitting an empty query shows a valid
 - [ ] Aligns with the project constitution principles (security, API design, observability).
 - [ ] Security & Resilience considerations noted where relevant (input validation, error messaging, no client-side secrets).
 - [ ] Spec location: `specs/001-weather-search/spec.md` and implementation notes in `specs/001-weather-search/implementation-notes.md`.
+
+- Observability: backend MUST expose a Prometheus-compatible `/metrics` endpoint and emit structured JSON logs for requests and errors (timestamp, path, duration, status, error_code).
 
 ## Spec-Driven Development Checklist
 

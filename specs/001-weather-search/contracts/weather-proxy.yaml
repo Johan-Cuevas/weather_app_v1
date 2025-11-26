@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: Weather Proxy API
+  version: 0.1.0
+  description: Minimal backend proxy to fetch current weather by city for the Weather Search feature.
+servers:
+  - url: /
+paths:
+  /api/weather:
+    get:
+      summary: Get current weather for a city
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+          description: City query string (e.g., "London")
+      responses:
+        '200':
+          description: Weather result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherResult'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Invalid API key or unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: City not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '502':
+          description: Upstream provider error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+components:
+  schemas:
+    WeatherResult:
+      type: object
+      properties:
+        locationName:
+          type: string
+        temperature:
+          type: number
+        temperatureUnit:
+          type: string
+        conditionText:
+          type: string
+        conditionIcon:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        region:
+          type: string
+          nullable: true
+        retrievedAt:
+          type: string
+          format: date-time
+      required: [locationName, temperature, temperatureUnit, conditionText, retrievedAt]
+    ApiError:
+      type: object
+      properties:
+        type:
+          type: string
+          description: one of: city_not_found, api_key_invalid, rate_limited, network_error, unknown
+          # Mapping guidance (informational):
+          # 401 -> api_key_invalid
+          # 404 -> city_not_found
+          # 429 -> rate_limited
+          # network/timeouts -> network_error
+          # other non-success -> unknown
+        message:
+          type: string
+        code:
+          type: integer
+          nullable: true
+      required: [type, message]
