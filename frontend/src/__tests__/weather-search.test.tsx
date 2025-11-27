@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import WeatherSearchPage from '../pages/index';
+import WeatherSearchPage from '../pages/weather-search/index';
 import * as api from '@/lib/api';
 
 
