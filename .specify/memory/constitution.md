@@ -2,16 +2,17 @@
 Sync Impact Report
 Version change: 1.0.0 -> 1.1.0
 Modified principles / sections:
-  - Development Workflow & Quality Gates: added GitHub usage and spec-driven development requirements
-  - Constraints & Technology Stack: minor clarification about Git/CI tracking
+	- Development Workflow & Quality Gates: added GitHub usage and spec-driven development requirements
+	- Constraints & Technology Stack: minor clarification about Git/CI tracking
 Added items: GitHub as canonical VCS; Spec-driven development requirement (branch-level spec docs)
 Removed sections: none
 Templates requiring updates:
-  - ⚠ pending: .specify/templates/plan-template.md
-  - ⚠ pending: .specify/templates/spec-template.md
-  - ⚠ pending: .specify/templates/tasks-template.md
+	- ✓ updated: .specify/templates/plan-template.md
+	- ✓ updated: .specify/templates/spec-template.md
+	- ✓ updated: .specify/templates/tasks-template.md
 Follow-up TODOs:
-  - Update templates to include a "Constitution Compliance" and "Spec-Driven" checklist (recommended).
+	- Templates updated to include a "Constitution Compliance" and "Spec-Driven" checklist as of 2025-11-25.
+	- Consider adding an automated spec-template lint/check in CI to ensure specs include the required checklists.
 -->
 
 # Weather App Constitution

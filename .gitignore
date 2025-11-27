@@ -1,0 +1,41 @@
+# Local env files (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Node / Next.js
+node_modules/
+.next/
+.swc/
+dist/
+out/
+
+# Build artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go
+backend/*.exe
+backend/weather-proxy
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage
+coverage/

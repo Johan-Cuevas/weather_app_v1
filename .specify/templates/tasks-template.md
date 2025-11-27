@@ -1,3 +1,28 @@
+# Tasks Template
+
+<!-- Task breakdown used when creating issue lists or sprint tasks for a feature. -->
+
+# Feature / Epic
+
+Name of the feature or epic this task list belongs to.
+
+# Tasks
+
+| ID | Title | Owner | Estimate | Status | Constitution Check |
+|----|-------|-------|----------|--------|-------------------|
+| 1  | Example: Add endpoint | @dev | 1d | todo | [ ] Security reviewed |
+
+# Per-task Guidance
+
+- For each task, note any constitution-relevant items (security, data, observability).
+
+# Constitution Compliance
+
+- [ ] All tasks that affect infra, security, or API list required compliance steps.
+
+# Spec-Driven Checklist
+
+- [ ] Tasks link back to acceptance criteria in `specs/[feature-name]/spec.md`.
 ---
 
 description: "Task list template for feature implementation"
