@@ -38,8 +38,8 @@
 
 ## Validation Rules
 - Empty input is rejected client-side with message: "Please enter a city name" and no API call is made.
-- Client submits `rawInput`, frontend normalizes to `normalizedInput` before sending to backend.
-- Backend performs the same validation and returns `400` for invalid requests.
+- Client submits `rawInput` (trimmed for basic validation only); the backend is the authoritative source for normalization (`normalizedInput`).
+- Backend normalizes the input (trim, NFC-normalize, lowercase) for caching/lookup and returns `400` for invalid requests.
 
 ## Provider → ApiError mapping
 

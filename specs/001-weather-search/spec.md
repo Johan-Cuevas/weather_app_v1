@@ -105,7 +105,6 @@ The search box requires non-empty input; submitting an empty query shows a valid
 - **WeatherResult**: what is shown to the user (attributes: locationName, temperature, temperatureUnit, conditionText, conditionIcon, retrievedAt).
 - Clarification: `temperatureUnit` must be a short token: `"C"` or `"F"`. Default for display is `"C"` (Celsius).
  - Clarification: `WeatherResult` will include lightweight location metadata: `country` and `region` (optional) to aid disambiguation.
- - Clarification: `WeatherResult` will include lightweight location metadata: `country` and `region` (optional) to aid disambiguation.
  - Clarification: `retrievedAt` MUST be an ISO‑8601 UTC timestamp (Z suffix), e.g. `2025-11-25T15:04:05Z`.
 - **ApiError**: structured error data to present (attributes: type, message, code).
 
@@ -122,7 +121,6 @@ The search box requires non-empty input; submitting an empty query shows a valid
 
 - The feature is a single web page (frontend) delivered as part of the project.
 - A third-party forecast endpoint is acceptable to return current conditions for this MVP; exact provider and endpoint details are recorded in implementation notes.
- - Clarification: For the MVP, use `WeatherAPI.com` as the chosen third-party provider (document provider-specific endpoints in `implementation-notes.md`).
  - Clarification: For the MVP, use `WeatherAPI.com` as the chosen third-party provider (document provider-specific endpoints in `implementation-notes.md`).
  - Clarification: The frontend will provide a temperature unit toggle (C/F) and persist the user's preference to `localStorage` (per-device). Display default unit is `C` when no preference exists.
 - Localization (units, languages) is out of scope for the initial implementation unless requested.
