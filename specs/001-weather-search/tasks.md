@@ -4,54 +4,47 @@
 
 Phase 1: Setup
 
-- [ ] T001 Initialize backend skeleton at `backend/cmd/weather-proxy` (create main and module files)
-- [ ] T002 [P] Initialize frontend page skeleton at `frontend/src/pages/weather-search` (create route and placeholder component)
-- [ ] T003 Update `specs/001-weather-search/quickstart.md` with exact run commands and env var notes
+- [x] T001 Initialize backend skeleton at `backend/cmd/weather-proxy` (create main and module files)
+- [x] T002 [P] Initialize frontend page skeleton at `frontend/src/pages/weather-search` (create route and placeholder component)
+- [x] T003 Update `specs/001-weather-search/quickstart.md` with exact run commands and env var notes
 
 Phase 2: Foundational
 
-- [ ] T004 Create HTTP handler scaffolding from OpenAPI in `backend/internal/handler/weather.go`
-- [ ] T005 Implement structured logging plus `/healthz` and `/metrics` in `backend/internal/server/observability.go`
-- [ ] T006 [P] Implement in-memory cache and TTL (60s) in `backend/internal/cache/cache.go` and rate-limiting middleware in `backend/internal/middleware/rate_limit.go`
+- [x] T004 Create HTTP handler scaffolding from OpenAPI in `backend/internal/handler/weather.go`
+- [x] T005 Implement structured logging plus `/healthz` and `/metrics` in `backend/internal/server/observability.go`
+- [x] T006 [P] Implement in-memory cache and TTL (60s) in `backend/internal/cache/cache.go` and rate-limiting middleware in `backend/internal/middleware/rate_limit.go`
 
 Phase 3: User Stories (priority order)
 
 **User Story 1 — Search city weather (Priority: P1)**
 
-- [ ] T007 [P] [US1] Add `WeatherResult` and `CityQuery` models in `backend/internal/models/weather.go`
-- [ ] T008 [US1] Implement `GET /api/weather` handler in `backend/internal/handler/weather.go` wired to the router at `backend/cmd/weather-proxy/main.go`
-- [ ] T009 [P] [US1] Implement provider client for WeatherAPI in `backend/internal/provider/weatherapi_client.go` (key from `WEATHERAPI_KEY` env)
-- [ ] T010 [P] [US1] Implement frontend page `frontend/src/pages/weather-search/index.tsx` with search input, submit, loading state, and API integration (mockable)
-- [ ] T011 [P] [US1] Create frontend result card component `frontend/src/components/WeatherCard.tsx` to render `WeatherResult`
-- [ ] T012 [P] [US1] Add backend unit tests for handler and provider mapping in `backend/internal/handler/weather_test.go` and `backend/internal/provider/weatherapi_client_test.go`
-- [ ] T013 [P] [US1] Add frontend unit tests for search flow in `frontend/src/pages/weather-search/__tests__/weather-search.test.tsx`
- - [ ] T007 [P] [US1] Add `WeatherResult` and `CityQuery` models in `backend/internal/models/weather.go`
- - [ ] T008 [US1] Implement `GET /api/weather` handler in `backend/internal/handler/weather.go` wired to the router at `backend/cmd/weather-proxy/main.go`
- - [ ] T009 [P] [US1] Implement provider client for WeatherAPI in `backend/internal/provider/weatherapi_client.go` (key from `WEATHERAPI_KEY` env)
- - [ ] T010 [P] [US1] Implement frontend page `frontend/src/pages/weather-search/index.tsx` with search input, submit, loading state, and API integration (mockable)
- - [ ] T011 [P] [US1] Create frontend result card component `frontend/src/components/WeatherCard.tsx` to render `WeatherResult`
- - [ ] T011a [US1] Implement temperature unit toggle component `frontend/src/components/UnitToggle.tsx` (C/F) and style it for the `Weather Search` page
- - [ ] T011b [US1] Persist user's temperature unit preference to `localStorage` and load preference on page init (`frontend/src/lib/userPreferences.ts`)
- - [ ] T011c [US1] Wire `WeatherCard` and search page to read the stored temperature unit and convert display values as needed
- - [ ] T012 [P] [US1] Add backend unit tests for handler and provider mapping in `backend/internal/handler/weather_test.go` and `backend/internal/provider/weatherapi_client_test.go`
- - [ ] T013 [P] [US1] Add frontend unit tests for search flow in `frontend/src/pages/weather-search/__tests__/weather-search.test.tsx`
- - [ ] T013a [US1] Add frontend unit tests for `UnitToggle` and `localStorage` persistence in `frontend/src/pages/weather-search/__tests__/unit-toggle.test.tsx`
+- [x] T007 [P] [US1] Add `WeatherResult` and `CityQuery` models in `backend/internal/models/weather.go`
+- [x] T008 [US1] Implement `GET /api/weather` handler in `backend/internal/handler/weather.go` wired to the router at `backend/cmd/weather-proxy/main.go`
+- [x] T009 [P] [US1] Implement provider client for WeatherAPI in `backend/internal/provider/weatherapi_client.go` (key from `WEATHERAPI_KEY` env)
+- [x] T010 [P] [US1] Implement frontend page `frontend/src/pages/weather-search/index.tsx` with search input, submit, loading state, and API integration (mockable)
+- [x] T011 [P] [US1] Create frontend result card component `frontend/src/components/WeatherCard.tsx` to render `WeatherResult`
+- [x] T011a [US1] Implement temperature unit toggle component `frontend/src/components/UnitToggle.tsx` (C/F) and style it for the `Weather Search` page
+- [x] T011b [US1] Persist user's temperature unit preference to `localStorage` and load preference on page init (`frontend/src/lib/userPreferences.ts`)
+- [x] T011c [US1] Wire `WeatherCard` and search page to read the stored temperature unit and convert display values as needed
+- [x] T012 [P] [US1] Add backend unit tests for handler and provider mapping in `backend/internal/handler/weather_test.go` and `backend/internal/provider/weatherapi_client_test.go`
+- [x] T013 [P] [US1] Add frontend unit tests for search flow in `frontend/src/pages/weather-search/__tests__/weather-search.test.tsx`
+- [x] T013a [US1] Add frontend unit tests for `UnitToggle` and `localStorage` persistence in `frontend/src/pages/weather-search/__tests__/unit-toggle.test.tsx`
 
 **User Story 2 — Handle invalid or unknown city (Priority: P2)**
 
-- [ ] T014 [P] [US2] Implement `ApiError` mapping and types in `backend/internal/errors/apierror.go`
-- [ ] T015 [P] [US2] Frontend: show user-facing error states and messages in `frontend/src/pages/weather-search/index.tsx` and `frontend/src/components/ErrorBanner.tsx`
-- [ ] T016 [P] [US2] Add tests for backend error mapping in `backend/internal/errors/apierror_test.go`
+- [x] T014 [P] [US2] Implement `ApiError` mapping and types in `backend/internal/errors/apierror.go`
+- [x] T015 [P] [US2] Frontend: show user-facing error states and messages in `frontend/src/pages/weather-search/index.tsx` and `frontend/src/components/ErrorBanner.tsx`
+- [x] T016 [P] [US2] Add tests for backend error mapping in `backend/internal/errors/apierror_test.go`
 
 **User Story 3 — Empty input validation (Priority: P3)**
 
-- [ ] T017 [US3] Implement client-side validation (non-empty, max length 200) in `frontend/src/pages/weather-search/index.tsx` and prevent API call when invalid
+- [x] T017 [US3] Implement client-side validation (non-empty, max length 200) in `frontend/src/pages/weather-search/index.tsx` and prevent API call when invalid
 
 Final Phase: Polish & Cross-Cutting Concerns
 
-- [ ] T018 Update `specs/001-weather-search/implementation-notes.md` with provider endpoint details and error mapping examples
-- [ ] T019 [P] Add a CI workflow example `/.github/workflows/weather-feature.yml` to run backend tests and frontend unit tests for the feature branch
-- [ ] T020 Add README note about observability and suggested production settings in `specs/001-weather-search/quickstart.md`
+- [x] T018 Update `specs/001-weather-search/implementation-notes.md` with provider endpoint details and error mapping examples
+- [x] T019 [P] Add a CI workflow example `/.github/workflows/weather-feature.yml` to run backend tests and frontend unit tests for the feature branch
+- [x] T020 Add README note about observability and suggested production settings in `specs/001-weather-search/quickstart.md`
 
 Dependencies
 
