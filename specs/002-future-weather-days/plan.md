@@ -1,79 +1,26 @@
-# Plan Template
-
-<!-- High-level plan for executing a feature or project milestone. Focus on sequence, owners, and measurable milestones. -->
-
-# Title
-
-Multi-day Hourly Weather View – Implementation Plan
-
-# Overview
-
-Plan for implementing the "Multi-day hourly weather view" feature (today + up to 2 days ahead) on branch `002-future-weather-days`, extending the existing search and current-conditions flow to support a 1–3 day hourly forecast with sunrise/sunset per day using WeatherAPI, while keeping the UX simple and performant across desktop and mobile.
-
-# Milestones
+## Milestones
 
 - Milestone 1 — Backend hourly forecast API (1–3 days) — 3–4d
 - Milestone 2 — Frontend day-range selector and hourly/day UI — 3–4d
 - Milestone 3 — Error/edge handling, tests, and UX polish — 2–3d
 
-# Deliverables
+### Milestone-to-Tasks Mapping
 
-- Updated backend WeatherAPI client and new hourly forecast endpoint(s)
-- Updated OpenAPI contract for hourly multi-day forecasts
-- Frontend components and pages to select 1–3 day range and render hourly data
-- Unit/integration tests across backend and frontend for primary flows and errors
+- **Milestone 1 — Backend hourly forecast API (1–3 days)**
+  - Covers: Phase 1–2 tasks `T001–T016` in `specs/002-future-weather-days/tasks.md`.
 
-# Tasks
+- **Milestone 2 — Frontend day-range selector and hourly/day UI**
+  - Covers: Phase 3–4 tasks `T017–T036`.
 
-| ID | Task | Owner | Estimate |
-|----|------|-------|----------|
-| 1  | Analyse WeatherAPI forecast response for hourly + astro (sunrise/sunset) fields | @copilot | 0.5d |
-| 2  | Design backend data model/types for Location/DailyForecast/HourlyForecast | @copilot | 0.5d |
-| 3  | Implement Go client call to `forecast.json` with days=1–3 | @copilot | 1d |
-| 4  | Add backend handler/route to expose hourly 1–3 day forecast | @copilot | 1d |
-| 5  | Update/OpenAPI contract for new forecast endpoint | @copilot | 0.5d |
-| 6  | Implement frontend API helper for multi-day hourly forecast | @copilot | 0.5d |
-| 7  | Add UI controls (1/2/3 day selector) to weather search flow | @copilot | 1d |
-| 8  | Build hourly forecast/day-grouped UI with sunrise/sunset | @copilot | 1.5d |
-| 9  | Implement error, empty, and rate-limit states in UI | @copilot | 0.5d |
-| 10 | Add tests (backend + frontend) for primary flows and edge cases | @copilot | 1.5d |
+- **Milestone 3 — Error/edge handling, tests, and UX polish**
+  - Covers: Phase 5–6 tasks `T037–T050` (and any follow-up tasks added for validation/telemetry).
 
-# Timeline
+## Deliverables
 
-Assuming a 1–1.5 week effort:
-- Days 1–2: Backend WeatherAPI integration, domain types, and endpoint; initial tests.
-- Days 3–4: Frontend API wiring, day-range selector, and core hourly/day UI.
-- Days 5–7: Edge cases (time zones, partial data), UX polish, additional tests, and documentation.
-
-# Risks & Mitigations
-
-- Risk: WeatherAPI may not return full 3rd day of hourly data for all locations.
-  - Mitigation: Respect `days` max=3, render only returned hours, and surface a partial-data notice as per spec assumptions.
-- Risk: Time zone handling bugs could cause off-by-one-day or missing-hour issues.
-  - Mitigation: Use WeatherAPI-provided local time/offset, group by local calendar day, and add tests around boundary times.
-- Risk: Rate limiting from WeatherAPI under heavier use.
-  - Mitigation: Reuse existing backend caching and rate limiting, cache forecast responses per city+days, and show clear retry messaging.
-
-# Dependencies
-
-- `specs/001-weather-search` implementation and contracts for the existing search/current-conditions flow.
-- WeatherAPI `forecast.json` endpoint with hourly and astro (sunrise/sunset) data.
-- Existing backend/ frontend stacks (Go REST API, Next.js + React + TypeScript) as mandated by the constitution.
-
-# Constitution Compliance
-
-- [x] Plan considers constitution impacts (security, API, observability).
-- [x] Any infra or data changes reference constitution requirements.
-
-# Spec-Driven Development Checklist
-
-- [x] Associated spec exists in `specs/002-future-weather-days/spec.md`.
-- [x] Plan references acceptance criteria from the spec (FR-001–FR-011, user stories 1–3).
-
-# Notes
-
-- All WeatherAPI keys are provided via environment variables or a secrets manager; no secrets in code.
-- Backend will reuse existing structured logging and error handling for observability.
+- Updated backend WeatherAPI client and new hourly forecast endpoint(s).
+- Updated OpenAPI-style contract at `specs/002-future-weather-days/contracts/forecast-hourly.yaml`, integrated into the project’s primary API documentation (for example, aggregated OpenAPI spec or published API docs).
+- Frontend components and pages to select a 1–3 day range and render hourly data.
+- Unit/integration tests across backend and frontend for primary flows and errors.
 # Implementation Plan: Multi-Day Hourly Weather View
 
 **Branch**: `002-future-weather-days` | **Date**: 2025-11-28 | **Spec**: `specs/002-future-weather-days/spec.md`
@@ -110,7 +57,7 @@ Extend the existing weather search experience so that, after viewing current con
 - **Web Stack & Tooling**: Plan stays within mandated stack (Go backend with REST APIs; Next.js + React + TypeScript frontend). No new languages/frameworks introduced.
 - **Security & Resilience**: All WeatherAPI calls remain server-side; API keys are injected via environment variables (no secrets in repo). Inputs (city name, day count) are validated and sanitized at the backend boundary, and existing rate-limiting middleware continues to protect public endpoints.
 - **API Design & Data Integrity**: New hourly forecast endpoint will be RESTful, documented via OpenAPI under `specs/002-future-weather-days/contracts/`, and designed to be backwards compatible with existing clients (additive feature). JSON error shapes will reuse existing `internal/errors` patterns.
-- **Observability & Performance**: Backend will log structured request/response metadata (excluding secrets), include basic timing metrics, and reuse caching for WeatherAPI responses. The feature will respect SC-003 (≤3s perceived load) using caching and avoiding over-fetching.
+- **Observability & Performance**: Backend will log structured request/response metadata (excluding secrets), include basic timing metrics (for example, `forecast_request_latency_ms`, `forecast_error_rate`, `forecast_cache_hit_ratio`), and reuse caching for WeatherAPI responses. The feature will respect SC-003 (≤3s perceived load) using caching and avoiding over-fetching.
 - **Spec-Driven Development**: This plan is derived from `specs/002-future-weather-days/spec.md`, which includes user stories, acceptance criteria, and success metrics. All implementation tasks trace back to FR-001–FR-011 and SC-001–SC-005.
 
 At this stage, there are no known constitution violations; no entries are required in Complexity Tracking.
