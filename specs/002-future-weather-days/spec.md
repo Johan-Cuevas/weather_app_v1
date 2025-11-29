@@ -11,7 +11,7 @@ Multi-day hourly weather view (today + up to 2 days ahead)
 
 ### Summary
 
-Enable users to search for a city, see current conditions, and then view hourly weather details (including UV index, wind speed in miles per hour, chance of rain, and sunrise/sunset times) for today only, or for today plus up to two future days, starting from the current date.
+Enable users to search for a city, see current conditions, and then view hourly weather details (including UV index, wind speed in miles per hour, chance of rain, and sunrise/sunset times) for a 1–3 day range starting from the current date (see FR-003 for exact mapping).
 
 ### Problem Statement
 
@@ -19,7 +19,7 @@ Currently, users can view only current or limited near-term weather, which makes
 
 ### Goals
 
-- Provide a simple flow for selecting a city and a forecast range of 1–3 total days (today plus up to 2 days in the future) starting from the current date, where 1 day means today only, 2 days means today and tomorrow, and 3 days means today plus the next 2 days.
+- Provide a simple flow for selecting a city and a 1–3 day forecast range starting from the current date (see FR-003 for exact mapping).
 - Display current conditions clearly before users choose a multi-day forecast range.
 - Present hourly forecast data (weather, UV, wind in mph, chance of rain) for each selected day.
 - Show sunrise and sunset times for each day included in the chosen range.
@@ -35,7 +35,7 @@ Currently, users can view only current or limited near-term weather, which makes
 ### Acceptance Criteria
 
 - [ ] From the weather search page, a user can enter a city, submit the search, and see current weather for that location.
-- [ ] After current weather is shown, the user can choose a forecast length of 1, 2, or 3 total days (today plus up to 2 days in the future) starting from the current date, where 1 day means today only, 2 days means today and tomorrow, and 3 days means today plus the next 2 days.
+- [ ] After current weather is shown, the user can choose a forecast length of 1, 2, or 3 total days as defined in FR-003.
 - [ ] When a forecast length is selected, the user sees hourly data for each included calendar day (midnight to 23:59 local time for the searched location), from the start of that day to the end of that day, without gaps.
 - [ ] Each hourly entry shows: temperature/conditions summary, UV index value, wind speed in miles per hour, and chance of rain as a percentage from 0 to 100.
 - [ ] For each day in the chosen range, sunrise and sunset times are visible alongside the hourly information for that day.
@@ -142,6 +142,8 @@ A user may enter an invalid city name or search at a time when forecast data is 
 - Users are primarily interested in short-range forecasts (up to 3 days), so longer ranges are intentionally out of scope.
 - Weather data providers used by the system can reliably deliver hourly forecasts and sunrise/sunset times for the next 2 days for most populated locations.
 - Users will tolerate small discrepancies between provider data and other public sources as long as information is consistent and clearly presented.
+ - For “today”, hourly values come from the forecast data source rather than extrapolating from a single current-conditions response.
+ - If the provider cannot supply a full third day of hourly data, the system shows only the hours returned and indicates that later hours are unavailable.
 
 ### Out of Scope
 
