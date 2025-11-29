@@ -14,20 +14,28 @@ type cacheEntry struct {
 	expiresAt time.Time
 }
 
+// forecastCacheEntry represents a cached forecast result with expiration.
+type forecastCacheEntry struct {
+	result    models.ForecastResponse
+	expiresAt time.Time
+}
+
 // Cache is an in-memory cache for weather results.
 type Cache struct {
-	mu       sync.RWMutex
-	entries  map[string]cacheEntry
-	ttlSecs  int
-	stopChan chan struct{}
+	mu              sync.RWMutex
+	entries         map[string]cacheEntry
+	forecastEntries map[string]forecastCacheEntry
+	ttlSecs         int
+	stopChan        chan struct{}
 }
 
 // New creates a new Cache with the specified TTL in seconds.
 func New(ttlSeconds int) *Cache {
 	c := &Cache{
-		entries:  make(map[string]cacheEntry),
-		ttlSecs:  ttlSeconds,
-		stopChan: make(chan struct{}),
+		entries:         make(map[string]cacheEntry),
+		forecastEntries: make(map[string]forecastCacheEntry),
+		ttlSecs:         ttlSeconds,
+		stopChan:        make(chan struct{}),
 	}
 
 	// Start background cleanup goroutine
@@ -65,6 +73,35 @@ func (c *Cache) Set(key string, result models.WeatherResult) {
 	}
 }
 
+// GetForecast retrieves a cached forecast result by key.
+// Returns the result and true if found and not expired, otherwise nil and false.
+func (c *Cache) GetForecast(key string) (*models.ForecastResponse, bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+
+	entry, exists := c.forecastEntries[key]
+	if !exists {
+		return nil, false
+	}
+
+	if time.Now().After(entry.expiresAt) {
+		return nil, false
+	}
+
+	return &entry.result, true
+}
+
+// SetForecast stores a forecast result in the cache with the configured TTL.
+func (c *Cache) SetForecast(key string, result models.ForecastResponse) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	c.forecastEntries[key] = forecastCacheEntry{
+		result:    result,
+		expiresAt: time.Now().Add(time.Duration(c.ttlSecs) * time.Second),
+	}
+}
+
 // cleanup periodically removes expired entries from the cache.
 func (c *Cache) cleanup() {
 	ticker := time.NewTicker(30 * time.Second)
@@ -89,6 +126,11 @@ func (c *Cache) removeExpired() {
 	for key, entry := range c.entries {
 		if now.After(entry.expiresAt) {
 			delete(c.entries, key)
+		}
+	}
+	for key, entry := range c.forecastEntries {
+		if now.After(entry.expiresAt) {
+			delete(c.forecastEntries, key)
 		}
 	}
 }

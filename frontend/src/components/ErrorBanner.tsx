@@ -20,6 +20,13 @@ export function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
           message: error.message,
           showRetry: false,
         };
+      case 'location_not_found':
+        return {
+          icon: '🔍',
+          title: 'Location Not Found',
+          message: error.message || "We couldn't find that location. Please check the spelling and try again.",
+          showRetry: false,
+        };
       case 'validation_error':
         return {
           icon: '⚠️',
@@ -38,7 +45,7 @@ export function ErrorBanner({ error, onRetry }: ErrorBannerProps) {
         return {
           icon: '⏱️',
           title: 'Too Many Requests',
-          message: error.message,
+          message: error.message || "We're getting a lot of requests right now. Please try again in a moment.",
           showRetry: true,
         };
       case 'network_error':

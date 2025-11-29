@@ -90,3 +90,26 @@ func TestCityQueryMaxLength(t *testing.T) {
 		t.Error("IsValid() should return true for input = 200 chars")
 	}
 }
+
+func TestClampChanceOfRain(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    int
+		expected int
+	}{
+		{"negative value", -10, 0},
+		{"zero", 0, 0},
+		{"mid-range", 50, 50},
+		{"exact 100", 100, 100},
+		{"over 100", 150, 100},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := ClampChanceOfRain(tt.input)
+			if result != tt.expected {
+				t.Errorf("ClampChanceOfRain(%d) = %d, want %d", tt.input, result, tt.expected)
+			}
+		})
+	}
+}

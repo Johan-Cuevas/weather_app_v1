@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, FormEvent } from 'react';
-import { fetchWeather, validateInput, normalizeInput, WeatherResult, ApiError } from '@/lib/api';
+import { fetchWeather, fetchForecast, validateInput, normalizeInput, WeatherResult, ForecastResponse, ApiError } from '@/lib/api';
 import { 
   TemperatureUnit, 
   loadPreferences, 
@@ -10,8 +10,10 @@ import {
 import WeatherCard from '@/components/WeatherCard';
 import ErrorBanner from '@/components/ErrorBanner';
 import UnitToggle from '@/components/UnitToggle';
+import WeatherDayForecast from '@/components/WeatherDayForecast';
 
 type PageState = 'idle' | 'loading' | 'success' | 'error';
+type ForecastState = 'idle' | 'loading' | 'success' | 'error';
 
 export default function WeatherSearchPage() {
   const [query, setQuery] = useState('');
@@ -20,6 +22,13 @@ export default function WeatherSearchPage() {
   const [error, setError] = useState<ApiError | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [temperatureUnit, setTemperatureUnit] = useState<TemperatureUnit>('C');
+  
+  // Forecast state
+  const [selectedDays, setSelectedDays] = useState<number | null>(null);
+  const [forecastState, setForecastState] = useState<ForecastState>('idle');
+  const [forecast, setForecast] = useState<ForecastResponse | null>(null);
+  const [forecastError, setForecastError] = useState<ApiError | null>(null);
+  const [lastSearchedCity, setLastSearchedCity] = useState<string>('');
   
   // Load user preferences on mount
   useEffect(() => {
@@ -63,14 +72,40 @@ export default function WeatherSearchPage() {
     setState('loading');
     setError(null);
     
+    // Reset forecast state when searching for a new city
+    setSelectedDays(null);
+    setForecast(null);
+    setForecastError(null);
+    setForecastState('idle');
+    
     const result = await fetchWeather(normalized);
     
     if (result.success) {
       setWeather(result.data);
       setState('success');
+      setLastSearchedCity(normalized);
     } else {
       setError(result.error);
       setState('error');
+    }
+  };
+
+  // Handle forecast day selection
+  const handleDaySelection = async (days: number) => {
+    if (!lastSearchedCity) return;
+    
+    setSelectedDays(days);
+    setForecastState('loading');
+    setForecastError(null);
+    
+    const result = await fetchForecast(lastSearchedCity, days);
+    
+    if (result.success) {
+      setForecast(result.data);
+      setForecastState('success');
+    } else {
+      setForecastError(result.error);
+      setForecastState('error');
     }
   };
   
@@ -78,6 +113,13 @@ export default function WeatherSearchPage() {
   const handleRetry = () => {
     if (query) {
       handleSubmit({ preventDefault: () => {} } as FormEvent);
+    }
+  };
+
+  // Handle forecast retry
+  const handleForecastRetry = () => {
+    if (selectedDays) {
+      handleDaySelection(selectedDays);
     }
   };
   
@@ -135,7 +177,61 @@ export default function WeatherSearchPage() {
           )}
           
           {state === 'success' && weather && (
-            <WeatherCard weather={weather} displayUnit={temperatureUnit} />
+            <>
+              <WeatherCard weather={weather} displayUnit={temperatureUnit} />
+              
+              {/* Day selector */}
+              <div className="forecast-selector">
+                <h3 className="selector-title">View Hourly Forecast</h3>
+                <div className="day-buttons">
+                  {[1, 2, 3].map((days) => (
+                    <button
+                      key={days}
+                      type="button"
+                      className={`day-button ${selectedDays === days ? 'active' : ''}`}
+                      onClick={() => handleDaySelection(days)}
+                      disabled={forecastState === 'loading'}
+                    >
+                      {days === 1 ? 'Today' : days === 2 ? '2 Days' : '3 Days'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Forecast loading */}
+              {forecastState === 'loading' && (
+                <div className="loading-indicator" role="status" aria-live="polite">
+                  <div className="spinner" />
+                  <span>Loading forecast...</span>
+                </div>
+              )}
+
+              {/* Forecast message (e.g., days clamped) */}
+              {forecastState === 'success' && forecast?.message && (
+                <div className="info-banner" role="status">
+                  ℹ️ {forecast.message}
+                </div>
+              )}
+
+              {/* Forecast error */}
+              {forecastState === 'error' && forecastError && (
+                <ErrorBanner error={forecastError} onRetry={handleForecastRetry} />
+              )}
+
+              {/* Forecast data */}
+              {forecastState === 'success' && forecast && (
+                <div className="forecast-container">
+                  {forecast.days.map((day, index) => (
+                    <WeatherDayForecast
+                      key={day.date}
+                      day={day}
+                      location={forecast.location}
+                      displayUnit={temperatureUnit}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
           )}
           
           {state === 'error' && error && (
@@ -291,6 +387,68 @@ export default function WeatherSearchPage() {
             transform: rotate(360deg);
           }
         }
+
+        .forecast-selector {
+          margin-top: 24px;
+          margin-bottom: 24px;
+          text-align: center;
+        }
+
+        .selector-title {
+          margin: 0 0 12px 0;
+          font-size: 1rem;
+          font-weight: 600;
+          color: #475569;
+        }
+
+        .day-buttons {
+          display: flex;
+          justify-content: center;
+          gap: 8px;
+        }
+
+        .day-button {
+          padding: 10px 20px;
+          font-size: 0.875rem;
+          font-weight: 500;
+          color: #475569;
+          background: white;
+          border: 2px solid #e2e8f0;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .day-button:hover:not(:disabled) {
+          border-color: #0070f3;
+          color: #0070f3;
+        }
+
+        .day-button.active {
+          background: #0070f3;
+          border-color: #0070f3;
+          color: white;
+        }
+
+        .day-button:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .info-banner {
+          background: #dbeafe;
+          border: 1px solid #93c5fd;
+          border-radius: 8px;
+          padding: 12px 16px;
+          margin-bottom: 16px;
+          font-size: 0.875rem;
+          color: #1e40af;
+          text-align: center;
+        }
+
+        .forecast-container {
+          margin-top: 16px;
+        }
         
         @media (min-width: 640px) {
           .controls-row {
@@ -301,6 +459,10 @@ export default function WeatherSearchPage() {
           
           .unit-toggle-wrapper {
             justify-content: flex-end;
+          }
+
+          .page-content {
+            max-width: 800px;
           }
         }
       `}</style>
