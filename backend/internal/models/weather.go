@@ -11,6 +11,54 @@ type CityQuery struct {
 	NormalizedInput string `json:"normalizedInput"`
 }
 
+// Location represents the city or area for which weather is displayed.
+type Location struct {
+	Name    string `json:"name"`
+	Region  string `json:"region"`
+	Country string `json:"country"`
+	TzID    string `json:"tzId"`
+}
+
+// DailyForecast represents a single calendar day of forecast for a specific location.
+type DailyForecast struct {
+	Date      string           `json:"date"`
+	Sunrise   string           `json:"sunrise"`
+	Sunset    string           `json:"sunset"`
+	IsPartial bool             `json:"isPartial"`
+	Hours     []HourlyForecast `json:"hours"`
+}
+
+// HourlyForecast represents conditions for a specific hour within a day.
+type HourlyForecast struct {
+	Time         string  `json:"time"`
+	Condition    string  `json:"condition"`
+	IconURL      string  `json:"iconUrl,omitempty"`
+	Temperature  float64 `json:"temperature"`
+	FeelsLike    float64 `json:"feelsLike"`
+	UVIndex      float64 `json:"uvIndex"`
+	WindMph      float64 `json:"windMph"`
+	ChanceOfRain int     `json:"chanceOfRain"`
+}
+
+// ForecastResponse represents the forecast response DTO.
+type ForecastResponse struct {
+	Location Location        `json:"location"`
+	Days     []DailyForecast `json:"days"`
+	MaxDays  int             `json:"maxDays"`
+	Message  string          `json:"message,omitempty"`
+}
+
+// ClampChanceOfRain clamps a chance-of-rain value to 0-100 range.
+func ClampChanceOfRain(value int) int {
+	if value < 0 {
+		return 0
+	}
+	if value > 100 {
+		return 100
+	}
+	return value
+}
+
 // WeatherResult represents the weather data returned to the user.
 type WeatherResult struct {
 	// LocationName is the resolved location returned by provider (e.g., "London")

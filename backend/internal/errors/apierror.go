@@ -9,6 +9,8 @@ type ApiErrorType string
 const (
 	// ErrCityNotFound indicates the city was not found by the provider.
 	ErrCityNotFound ApiErrorType = "city_not_found"
+	// ErrLocationNotFound indicates the location was not found (alias for city_not_found for forecast).
+	ErrLocationNotFound ApiErrorType = "location_not_found"
 	// ErrApiKeyInvalid indicates the API key is invalid or missing.
 	ErrApiKeyInvalid ApiErrorType = "api_key_invalid"
 	// ErrRateLimited indicates the rate limit has been exceeded.
@@ -42,7 +44,7 @@ func (e *ApiError) Error() string {
 // HTTPStatusCode returns the appropriate HTTP status code for the error type.
 func (e *ApiError) HTTPStatusCode() int {
 	switch e.Type {
-	case ErrCityNotFound:
+	case ErrCityNotFound, ErrLocationNotFound:
 		return 404
 	case ErrApiKeyInvalid:
 		return 401
@@ -63,6 +65,16 @@ func NewCityNotFoundError(city string) *ApiError {
 	return &ApiError{
 		Type:    ErrCityNotFound,
 		Message: fmt.Sprintf("City '%s' not found. Please check the spelling and try again.", city),
+		Code:    &code,
+	}
+}
+
+// NewLocationNotFoundError creates an error for when a location is not found (forecast).
+func NewLocationNotFoundError(location string) *ApiError {
+	code := 404
+	return &ApiError{
+		Type:    ErrLocationNotFound,
+		Message: "We couldn't find that location. Please check the spelling and try again.",
 		Code:    &code,
 	}
 }

@@ -48,8 +48,9 @@ func main() {
 	// Register observability endpoints
 	server.RegisterObservability(mux)
 
-	// Register weather API endpoint
+	// Register weather API endpoints
 	mux.HandleFunc("/api/weather", weatherHandler.GetWeather)
+	mux.HandleFunc("/api/weather/forecast", weatherHandler.GetForecast)
 
 	// Apply rate limiting middleware
 	rateLimiter := middleware.NewRateLimiter(60) // 60 requests per minute per IP

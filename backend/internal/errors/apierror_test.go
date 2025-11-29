@@ -37,6 +37,7 @@ func TestApiError_HTTPStatusCode(t *testing.T) {
 		expectedCode int
 	}{
 		{ErrCityNotFound, 404},
+		{ErrLocationNotFound, 404},
 		{ErrApiKeyInvalid, 401},
 		{ErrRateLimited, 429},
 		{ErrNetworkError, 502},
@@ -63,6 +64,22 @@ func TestNewCityNotFoundError(t *testing.T) {
 
 	if err.Code == nil || *err.Code != 404 {
 		t.Errorf("Code = %v, want 404", err.Code)
+	}
+}
+
+func TestNewLocationNotFoundError(t *testing.T) {
+	err := NewLocationNotFoundError("InvalidCity")
+
+	if err.Type != ErrLocationNotFound {
+		t.Errorf("Type = %q, want %q", err.Type, ErrLocationNotFound)
+	}
+
+	if err.Code == nil || *err.Code != 404 {
+		t.Errorf("Code = %v, want 404", err.Code)
+	}
+
+	if err.Message == "" {
+		t.Error("Expected non-empty error message")
 	}
 }
 

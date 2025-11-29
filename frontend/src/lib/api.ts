@@ -11,14 +11,51 @@ export interface WeatherResult {
   retrievedAt: string;
 }
 
+export interface Location {
+  name: string;
+  region: string;
+  country: string;
+  tzId: string;
+}
+
+export interface HourlyForecast {
+  time: string;
+  condition: string;
+  iconUrl: string | null;
+  temperature: number;
+  feelsLike: number;
+  uvIndex: number;
+  windMph: number;
+  chanceOfRain: number;
+}
+
+export interface DailyForecast {
+  date: string;
+  sunrise: string;
+  sunset: string;
+  isPartial: boolean;
+  hours: HourlyForecast[];
+}
+
+export interface ForecastResponse {
+  location: Location;
+  days: DailyForecast[];
+  maxDays: number;
+  message?: string;
+}
+
 export interface ApiError {
-  type: 'city_not_found' | 'api_key_invalid' | 'rate_limited' | 'network_error' | 'validation_error' | 'unknown';
+  type: 'city_not_found' | 'location_not_found' | 'api_key_invalid' | 'rate_limited' | 'network_error' | 'validation_error' | 'unknown';
   message: string;
   code: number | null;
 }
 
 export type WeatherApiResponse = 
   | { success: true; data: WeatherResult }
+  | { success: false; error: ApiError };
+
+export type ForecastApiResponse =
+  | { success: true; data: ForecastResponse }
   | { success: false; error: ApiError };
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
@@ -90,6 +127,58 @@ export async function fetchWeather(city: string): Promise<WeatherApiResponse> {
     return {
       success: true,
       data: data as WeatherResult,
+    };
+  } catch (error) {
+    // Network error or other fetch failure
+    return {
+      success: false,
+      error: {
+        type: 'network_error',
+        message: 'Network error — please try again.',
+        code: null,
+      },
+    };
+  }
+}
+
+/**
+ * Fetch forecast data for a city.
+ * @param city - The city name to search for
+ * @param days - Number of days (1-3), defaults to 1
+ */
+export async function fetchForecast(city: string, days: number = 1): Promise<ForecastApiResponse> {
+  const normalized = normalizeInput(city);
+  
+  // Client-side validation
+  const validationError = validateInput(normalized);
+  if (validationError) {
+    return {
+      success: false,
+      error: {
+        type: 'validation_error',
+        message: validationError,
+        code: 400,
+      },
+    };
+  }
+  
+  try {
+    const url = `${API_BASE_URL}/api/weather/forecast?city=${encodeURIComponent(normalized)}&days=${days}`;
+    const response = await fetch(url);
+    
+    const data = await response.json();
+    
+    if (!response.ok) {
+      // The API returns ApiError format for errors
+      return {
+        success: false,
+        error: data as ApiError,
+      };
+    }
+    
+    return {
+      success: true,
+      data: data as ForecastResponse,
     };
   } catch (error) {
     // Network error or other fetch failure

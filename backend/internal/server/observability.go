@@ -37,6 +37,25 @@ var (
 		},
 		[]string{"result"},
 	)
+
+	// forecastRequests tracks forecast API requests.
+	forecastRequests = prometheus.NewCounterVec(
+		prometheus.CounterOpts{
+			Name: "forecast_requests_total",
+			Help: "Total number of forecast requests",
+		},
+		[]string{"city", "days", "status"},
+	)
+
+	// forecastLatency tracks forecast request latency.
+	forecastLatency = prometheus.NewHistogramVec(
+		prometheus.HistogramOpts{
+			Name:    "forecast_request_duration_seconds",
+			Help:    "Duration of forecast requests in seconds",
+			Buckets: prometheus.DefBuckets,
+		},
+		[]string{"city", "days"},
+	)
 )
 
 func init() {
@@ -44,6 +63,8 @@ func init() {
 	prometheus.MustRegister(httpRequestsTotal)
 	prometheus.MustRegister(httpRequestDuration)
 	prometheus.MustRegister(cacheHits)
+	prometheus.MustRegister(forecastRequests)
+	prometheus.MustRegister(forecastLatency)
 }
 
 // HealthResponse represents the health check response.
