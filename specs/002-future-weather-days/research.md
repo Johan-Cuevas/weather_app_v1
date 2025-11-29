@@ -17,7 +17,7 @@
 - **Decision**: Trust WeatherAPI’s local times (`location.tz_id`, `forecastday[].date`, and `hour[].time`) and group hours by `forecastday[].date` to form calendar-day sections for the searched location.
 - **Rationale**: This avoids manual time zone math and supports locations far from the user’s own time zone. It also matches FR-011 and the edge-case requirement that day boundaries respect the location’s local date.
 - **Alternatives considered**: Converting all times to the user’s local time was rejected because it makes sunrise/sunset semantics confusing and diverges from the provider’s natural grouping.
-- **Time-zone** “All times are displayed in the searched location’s local time zone, not converted to the user’s local time.”
+- **Note** “All times are displayed in the searched location’s local time zone, not converted to the user’s local time.”
 
 
 ### Handling partial or missing data
