@@ -163,5 +163,3 @@ A user may enter an invalid city name or search at a time when forecast data is 
 - [ ] Spec contains user stories, acceptance criteria, and testable scenarios.
 - [ ] Spec will be committed under `specs/002-future-weather-days/spec.md` and referenced by the feature branch/PR.
 - [ ] Spec avoids implementation details; implementation notes go in a separate file (e.g., `implementation-notes.md`).
-
-
