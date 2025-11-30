@@ -21,7 +21,7 @@ Plan to implement auto-selection of the current-day forecast in the existing wea
 
 - Updated `specs/003-auto-select-day-weather/research.md` capturing decisions for determining "current day" and mapping to forecast entries.
 - Updated `specs/003-auto-select-day-weather/data-model.md` describing Forecast Day and Selected Day State for this feature.
-- Any necessary additions/updates to OpenAPI contracts under `specs/002-future-weather-days/contracts/` or a new contract if required for this feature.
+- Confirmation that existing OpenAPI contracts under `specs/002-future-weather-days/contracts/` remain valid for this feature; no new contracts are expected for auto-selection behavior.
 - Updated frontend components and tests to support auto-selection and manual override of forecast days.
 - Quickstart documentation in `specs/003-auto-select-day-weather/quickstart.md` explaining how to test and demo the feature.
 
@@ -57,8 +57,11 @@ Phase 0 (Research) precedes design and implementation and should complete before
 
 # Constitution Compliance
 
-- [x] Plan considers constitution impacts (security, API, observability) by keeping within existing Go backend and Next.js/TypeScript frontend stack and not introducing new external services.
-- [x] Any infra or data changes will reference constitution requirements around API contracts and observability if backend contracts or logging are adjusted.
+- [x] User-Centric Simplicity: reduces steps to see today's forecast and clarifies which day is shown by default.
+- [x] Web Stack & Tooling: stays within mandated Go backend and Next.js/React/TypeScript frontend using existing WeatherAPI integration.
+- [x] Security & Resilience: introduces no new inputs or secrets; continues to rely on existing validated search and rate limiting.
+- [x] API Design & Data Integrity: reuses existing forecast APIs; any shape assumptions or changes will be documented via existing OpenAPI contracts if needed.
+- [x] Observability & Performance: leverages existing logging/metrics patterns; work will validate that auto-selection behavior meets SC-002 performance expectations.
 
 # Spec-Driven Development Checklist
 
@@ -99,7 +102,7 @@ Enable the weather search experience to automatically select and highlight the f
 - Web Stack & Tooling: Plan stays within mandated stack (Next.js/React/TypeScript frontend, Go backend, WeatherAPI) with no new core technologies.
 - Security & Resilience: No new external services; continue to validate and sanitize search inputs on the backend and respect WeatherAPI limits.
 - API Design & Data Integrity: Any changes involving forecast shape will be documented via existing OpenAPI contracts; no breaking API changes expected.
-- Observability & Performance: If new behavior requires additional logging or metrics (e.g., selection edge cases), they will be added using existing observability patterns.
+- Observability & Performance: If new behavior requires additional logging or metrics (e.g., selection edge cases), they will be added using existing observability patterns, and auto-selection performance will be validated against SC-002 in the spec.
 
 Gate Status (pre-Phase 0): PASSED — no constitution violations anticipated for research and design.
 

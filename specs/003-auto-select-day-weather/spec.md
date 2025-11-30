@@ -84,20 +84,29 @@ When the system cannot resolve a clear "current day" forecast entry (for example
 - **FR-002**: The system MUST provide a clear visual indicator of which forecast day is currently selected.
 - **FR-003**: The system MUST allow users to manually change the selected forecast day after auto-selection and reflect this in the displayed details.
 - **FR-004**: The system MUST treat a subsequent city search as a new context and re-apply auto-selection of the current day for the new results.
-- **FR-005**: If a precise current-day forecast entry cannot be identified, the system MUST select a sensible default (e.g., the first available forecast day) so that some day is always selected.
-- **FR-006**: The system MUST behave predictably when forecast data is delayed or partially loaded, ensuring that auto-selection happens only once the relevant forecast data is available.
-- **FR-007**: The system MUST determine the "current day" based on the searched location's local date/time rather than the user's local date/time or a fixed reference.
- - **FR-008**: When a new city search is initiated while a previous search is still loading, the system MUST treat the new search as the sole active context: it MUST cancel or ignore any pending auto-selection from the previous search and apply auto-selection only for the latest search once its forecast data is ready.
- - **FR-009**: When multiple forecast entries could plausibly represent the current day for a location, the system MUST select the entry whose time range most overlaps the location's current calendar day; if there is a tie, it MUST select the earliest starting entry.
+- **FR-005**: If a precise current-day forecast entry cannot be identified, including when forecast data is delayed or only partially available, the system MUST select a default as defined by the "Current-Day Overlap Algorithm" below: if no entry has positive overlap with the current calendar day, it MUST fall back to selecting the chronologically earliest available forecast day so that some day is always selected and selection remains stable once applied for that search.
+- **FR-006**: The system MUST determine the "current day" based on the searched location's local date/time rather than the user's local date/time or a fixed reference.
+- **FR-007**: When a new city search is initiated while a previous search is still loading, the system MUST treat the new search as the sole active context: it MUST cancel or ignore any pending auto-selection from the previous search and apply auto-selection only for the latest search once its forecast data is ready.
+- **FR-008**: When multiple forecast entries could plausibly represent the current day for a location, the system MUST select the entry whose time range most overlaps the location's current calendar day as defined in the "Current-Day Overlap Algorithm" below; if there is a tie, it MUST select the earliest starting entry.
 
 ## Clarifications
 
 ### Session 2025-11-29
 
-- Q: Should "current day" be based on the location's local date/time, the user's local date/time, or a fixed reference?  A: Use the searched location's local date/time.
-- Q: How should the system behave when only a single-day forecast is available?  A: Auto-select the single day and show the standard selected visual state.
-- Q: What should happen when a new search is triggered while a previous search is still loading results?  A: Cancel/ignore the previous search's auto-selection and apply auto-selection only for the most recent search once its data is ready.
- - Q: How should the system map the "current day" to a specific forecast entry when multiple entries overlap that day? � A: Select the entry whose time range most overlaps the current day; if tied, pick the earliest starting entry.
+- Q: Should "current day" be based on the location's local date/time, the user's local date/time, or a fixed reference?  A: Use the searched location's local date/time.
+- Q: How should the system behave when only a single-day forecast is available?  A: Auto-select the single day and show the standard selected visual state.
+- Q: What should happen when a new search is triggered while a previous search is still loading results?  A: Cancel/ignore the previous search's auto-selection and apply auto-selection only for the most recent search once its data is ready.
+- Q: How should the system map the "current day" to a specific forecast entry when multiple entries overlap that day?  A: Select the entry whose time range most overlaps the current day; if tied, pick the earliest starting entry.
+
+### Current-Day Overlap Algorithm
+
+To determine which forecast entry represents the current day for a location when multiple entries overlap that day, the system MUST:
+
+1. Convert the forecast entry start and end times and the location's current date/time to the searched location's local timezone.
+2. Define the location's current calendar day as the closed interval from local midnight to the next local midnight (inclusive of the start, exclusive of the end).
+3. Compute the overlap between each forecast entry's time range and this calendar-day interval, measured in hours.
+4. Select the forecast entry with the largest positive overlap duration; if there is a tie, select the entry with the earliest start time.
+5. If no entry has positive overlap with the current calendar day, fall back to the default behavior described in FR-005.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -165,9 +174,9 @@ Currently, when users search for a city they immediately see current weather con
 
 ## Constitution Compliance
 
-- [ ] Aligns with the project constitution principles (security, API design, observability).
-- [ ] Security & Resilience considerations noted where relevant.
-- [ ] No secrets or credentials in the spec.
+- [x] Aligns with the project constitution principles (User-Centric Simplicity, Web Stack & Tooling, Security & Resilience, API Design & Data Integrity, Observability & Performance).
+- [x] Security & Resilience considerations noted where relevant (no new inputs or secrets, reuse existing validated search and rate limiting).
+- [x] No secrets or credentials in the spec.
 
 ## Spec-Driven Development Checklist
 

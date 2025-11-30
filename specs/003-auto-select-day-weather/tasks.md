@@ -46,6 +46,10 @@
 - [ ] T018 [US3] Update selection logic in `frontend/src/pages/weather-search/index.tsx` to handle partial/empty forecast lists gracefully, ensuring no undefined selection state is used.
 - [ ] T019 [US3] Add Jest tests in `frontend/src/__tests__/weather-search.test.tsx` to simulate partial forecast data (e.g., single-day or missing current-day) and assert that a sensible default day is auto-selected and displayed.
 
+## Phase 5a — Algorithm unit tests (P3)
+
+- [ ] T019a [US1, US3] Add focused unit tests in `frontend/src/lib/forecastSelection.test.ts` to cover the Current-Day Overlap Algorithm, including timezone conversion to the location's local time, overlap calculation, tie-breaking by earliest start time, and fallback to the chronologically earliest forecast day when no entry overlaps the current calendar day (FR-005, FR-006, FR-008).
+
 ## Phase 6 — Cross-cutting: Race conditions and concurrency
 
 **Goal**: Ensure auto-selection only applies to the most recent search and avoids flickers or incorrect selection when multiple searches overlap.
@@ -56,10 +60,13 @@
 
 ## Phase 7 — Polish & Documentation
 
-- [ ] T023 Review visual affordances in `frontend/src/components/WeatherDayForecast.tsx` to ensure the selected day is clearly distinguishable and accessible (e.g., ARIA attributes, focus styles).
+ - [ ] T023 Review visual affordances in `frontend/src/components/WeatherDayForecast.tsx` to ensure the selected day is clearly distinguishable and accessible (e.g., ARIA attributes, focus styles, ARIA-selected state, keyboard focus order).
 - [ ] T024 Update `specs/003-auto-select-day-weather/quickstart.md` with concrete steps reflecting the final selection behavior (auto-select, manual override, edge cases).
 - [ ] T025 Update `specs/003-auto-select-day-weather/research.md` and `specs/003-auto-select-day-weather/data-model.md` if implementation deviates from or refines documented decisions.
 - [ ] T026 Run the full frontend test suite via `npm test` from `frontend/` and note any regressions related to weather search or forecast selection.
+ - [ ] T027 Add lightweight logging or metrics (if needed) for selection edge cases (e.g., fallback selection, overlapping entries) using existing observability patterns, ensuring no PII is recorded, and, where feasible, measure that the selected day forecast becomes visible within approximately 1 second of current conditions under typical test scenarios (SC-002).
+ - [ ] T028 If any "current day" selection logic is implemented in the Go backend (e.g., to pre-compute selected forecast entries), add corresponding Go unit tests under `backend/internal/...` and update or extend any relevant integration/API contract tests to keep them aligned with this behavior; otherwise, document that selection logic remains frontend-only.
+ - [ ] T029 Perform a final constitution and spec-driven development checklist review for this feature, updating the Constitution Compliance and Spec-Driven Development checklists in `specs/003-auto-select-day-weather/spec.md` and the Constitution Compliance section in `specs/003-auto-select-day-weather/plan.md` before opening the PR.
 
 ## Dependencies & Story Order
 
