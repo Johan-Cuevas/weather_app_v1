@@ -145,11 +145,11 @@ Currently, when users search for a city they immediately see current weather con
 
 ## Acceptance Criteria
 
-- [ ] When a user searches for a valid city, the current day's forecast is auto-selected and clearly highlighted in the forecast component.
-- [ ] The forecast details panel shows data that matches the auto-selected day without requiring a separate click.
-- [ ] After auto-selection, users can change the selected day and the UI updates to reflect their choice.
-- [ ] Starting a new city search resets selection to the appropriate current day for the new results.
-- [ ] In cases of incomplete forecast data, a reasonable default forecast day is still selected and displayed.
+- [x] When a user searches for a valid city, the current day's forecast is auto-selected and clearly highlighted in the forecast component.
+- [x] The forecast details panel shows data that matches the auto-selected day without requiring a separate click.
+- [x] After auto-selection, users can change the selected day and the UI updates to reflect their choice.
+- [x] Starting a new city search resets selection to the appropriate current day for the new results.
+- [x] In cases of incomplete forecast data, a reasonable default forecast day is still selected and displayed.
 
 ## Key Entities
 
@@ -180,9 +180,9 @@ Currently, when users search for a city they immediately see current weather con
 
 ## Spec-Driven Development Checklist
 
-- [ ] Spec contains user stories, acceptance criteria, and testable scenarios.
-- [ ] Spec will be committed under `specs/003-auto-select-day-weather/spec.md` and referenced by the feature branch/PR.
-- [ ] Spec avoids implementation details; implementation notes go in a separate file (e.g., `implementation-notes.md`).
+- [x] Spec contains user stories, acceptance criteria, and testable scenarios.
+- [x] Spec will be committed under `specs/003-auto-select-day-weather/spec.md` and referenced by the feature branch/PR.
+- [x] Spec avoids implementation details; implementation notes go in a separate file (e.g., `implementation-notes.md`).
 
 ## Notes
 

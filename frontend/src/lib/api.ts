@@ -16,6 +16,8 @@ export interface Location {
   region: string;
   country: string;
   tzId: string;
+  /** The location's current local time, format: "YYYY-MM-DD HH:mm" */
+  localtime?: string;
 }
 
 export interface HourlyForecast {

@@ -1,12 +1,20 @@
 'use client';
 
-import React, { useState, useEffect, FormEvent } from 'react';
+import React, { useState, useEffect, FormEvent, useRef } from 'react';
 import { fetchWeather, fetchForecast, validateInput, normalizeInput, WeatherResult, ForecastResponse, ApiError } from '@/lib/api';
 import { 
   TemperatureUnit, 
   loadPreferences, 
   setTemperatureUnit as saveTemperatureUnit 
 } from '@/lib/userPreferences';
+import {
+  SelectedDayState,
+  selectCurrentDayForecast,
+  generateSearchContextId,
+  createAutoSelectedState,
+  createUserSelectedState,
+  isSelectionValidForContext,
+} from '@/lib/forecastSelection';
 import WeatherCard from '@/components/WeatherCard';
 import ErrorBanner from '@/components/ErrorBanner';
 import UnitToggle from '@/components/UnitToggle';
@@ -29,6 +37,14 @@ export default function WeatherSearchPage() {
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
   const [forecastError, setForecastError] = useState<ApiError | null>(null);
   const [lastSearchedCity, setLastSearchedCity] = useState<string>('');
+  
+  // Selection state for auto-select feature
+  const [selectedDayState, setSelectedDayState] = useState<SelectedDayState | null>(null);
+  const [currentSearchContextId, setCurrentSearchContextId] = useState<string>('');
+  
+  // Track the latest search request ID to handle race conditions
+  const latestSearchRequestRef = useRef<string>('');
+  const latestForecastRequestRef = useRef<string>('');
   
   // Load user preferences on mount
   useEffect(() => {
@@ -78,15 +94,69 @@ export default function WeatherSearchPage() {
     setForecastError(null);
     setForecastState('idle');
     
+    // Reset selection state for new search
+    const newSearchContextId = generateSearchContextId();
+    setCurrentSearchContextId(newSearchContextId);
+    setSelectedDayState(null);
+    
+    // Track this request to handle race conditions
+    const requestId = newSearchContextId;
+    latestSearchRequestRef.current = requestId;
+    
     const result = await fetchWeather(normalized);
+    
+    // Only process if this is still the latest request
+    if (latestSearchRequestRef.current !== requestId) {
+      return;
+    }
     
     if (result.success) {
       setWeather(result.data);
       setState('success');
       setLastSearchedCity(normalized);
+      
+      // Auto-fetch today's forecast to show current day weather immediately
+      // This fulfills FR-001: automatically select and display current day forecast
+      autoFetchTodayForecast(normalized, newSearchContextId);
     } else {
       setError(result.error);
       setState('error');
+    }
+  };
+
+  // Auto-fetch today's forecast when a successful search completes
+  const autoFetchTodayForecast = async (city: string, searchContextId: string) => {
+    setSelectedDays(1);
+    setForecastState('loading');
+    setForecastError(null);
+    
+    // Track this request for race condition handling
+    const requestId = generateSearchContextId();
+    latestForecastRequestRef.current = requestId;
+    
+    const result = await fetchForecast(city, 1);
+    
+    // Only process if this is still the latest forecast request
+    if (latestForecastRequestRef.current !== requestId) {
+      return;
+    }
+    
+    if (result.success) {
+      setForecast(result.data);
+      setForecastState('success');
+      
+      // Auto-select the current day
+      const locationLocaltime = result.data.location.localtime || 
+        new Date().toISOString().slice(0, 16).replace('T', ' ');
+      
+      const selectedDay = selectCurrentDayForecast(result.data.days, locationLocaltime);
+      
+      if (selectedDay) {
+        setSelectedDayState(createAutoSelectedState(searchContextId, selectedDay.date));
+      }
+    } else {
+      setForecastError(result.error);
+      setForecastState('error');
     }
   };
 
@@ -98,14 +168,45 @@ export default function WeatherSearchPage() {
     setForecastState('loading');
     setForecastError(null);
     
+    // Track this request for race condition handling
+    const requestId = generateSearchContextId();
+    latestForecastRequestRef.current = requestId;
+    
     const result = await fetchForecast(lastSearchedCity, days);
+    
+    // Only process if this is still the latest forecast request
+    if (latestForecastRequestRef.current !== requestId) {
+      return;
+    }
     
     if (result.success) {
       setForecast(result.data);
       setForecastState('success');
+      
+      // Auto-select the current day if this is a new search context
+      // or if no valid selection exists for this context
+      if (!isSelectionValidForContext(selectedDayState, currentSearchContextId) || 
+          selectedDayState?.selectionSource !== 'user') {
+        // Get location localtime for determining current day
+        const locationLocaltime = result.data.location.localtime || 
+          new Date().toISOString().slice(0, 16).replace('T', ' ');
+        
+        const selectedDay = selectCurrentDayForecast(result.data.days, locationLocaltime);
+        
+        if (selectedDay) {
+          setSelectedDayState(createAutoSelectedState(currentSearchContextId, selectedDay.date));
+        }
+      }
     } else {
       setForecastError(result.error);
       setForecastState('error');
+    }
+  };
+  
+  // Handle manual selection of a forecast day
+  const handleForecastDaySelect = (date: string) => {
+    if (currentSearchContextId) {
+      setSelectedDayState(createUserSelectedState(currentSearchContextId, date));
     }
   };
   
@@ -227,6 +328,8 @@ export default function WeatherSearchPage() {
                       day={day}
                       location={forecast.location}
                       displayUnit={temperatureUnit}
+                      isSelected={selectedDayState?.selectedDayId === day.date}
+                      onSelect={handleForecastDaySelect}
                     />
                   ))}
                 </div>

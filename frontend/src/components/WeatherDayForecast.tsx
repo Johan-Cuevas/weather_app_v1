@@ -6,12 +6,16 @@ interface WeatherDayForecastProps {
   day: DailyForecast;
   location: Location;
   displayUnit: TemperatureUnit;
+  /** Whether this day is currently selected */
+  isSelected?: boolean;
+  /** Callback when this day is clicked/selected */
+  onSelect?: (date: string) => void;
 }
 
 /**
  * WeatherDayForecast component displays hourly forecast for a single day.
  */
-export function WeatherDayForecast({ day, location, displayUnit }: WeatherDayForecastProps) {
+export function WeatherDayForecast({ day, location, displayUnit, isSelected = false, onSelect }: WeatherDayForecastProps) {
   // Format the date for display
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr + 'T00:00:00');
@@ -21,6 +25,21 @@ export function WeatherDayForecast({ day, location, displayUnit }: WeatherDayFor
       day: 'numeric',
       year: 'numeric'
     });
+  };
+
+  // Handle click on the day card
+  const handleClick = () => {
+    if (onSelect) {
+      onSelect(day.date);
+    }
+  };
+
+  // Handle keyboard interaction for accessibility
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleClick();
+    }
   };
 
   // Format hour time for display
@@ -55,9 +74,20 @@ export function WeatherDayForecast({ day, location, displayUnit }: WeatherDayFor
   };
 
   return (
-    <div className="day-forecast" role="region" aria-label={`Forecast for ${formatDate(day.date)}`}>
+    <div 
+      className={`day-forecast ${isSelected ? 'selected' : ''}`}
+      role="button"
+      aria-selected={isSelected}
+      aria-label={`Forecast for ${formatDate(day.date)}${isSelected ? ', selected' : ''}`}
+      tabIndex={0}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+    >
       <div className="day-header">
-        <h3 className="day-date">{formatDate(day.date)}</h3>
+        <h3 className="day-date">
+          {formatDate(day.date)}
+          {isSelected && <span className="selected-indicator" aria-hidden="true"> ✓</span>}
+        </h3>
         <div className="sun-times">
           <span className="sunrise">🌅 {day.sunrise}</span>
           <span className="sunset">🌇 {day.sunset}</span>
@@ -126,6 +156,32 @@ export function WeatherDayForecast({ day, location, displayUnit }: WeatherDayFor
           padding: 20px;
           margin-bottom: 24px;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+          cursor: pointer;
+          transition: all 0.2s ease;
+          border: 2px solid transparent;
+        }
+
+        .day-forecast:hover {
+          border-color: #0070f3;
+          box-shadow: 0 4px 12px rgba(0, 112, 243, 0.15);
+        }
+
+        .day-forecast:focus {
+          outline: none;
+          border-color: #0070f3;
+          box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.2);
+        }
+
+        .day-forecast.selected {
+          border-color: #0070f3;
+          background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%);
+          box-shadow: 0 4px 16px rgba(0, 112, 243, 0.2);
+        }
+
+        .selected-indicator {
+          color: #0070f3;
+          font-weight: bold;
+          margin-left: 8px;
         }
 
         .day-header {
